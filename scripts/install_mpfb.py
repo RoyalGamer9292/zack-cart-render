@@ -4,18 +4,18 @@ Run: blender -b -P scripts/install_mpfb.py [--dl-dir DIR] [--skip-smoke-test]
 
 UNVERIFIED ON A FRESH BLENDER — first Actions run must prove this end to end.
 What it does:
-  1. Resolves the MPFB 2.0.18 zip URL at runtime (extensions.blender.org API,
-     fallback: GitHub releases API for makehumancommunity/mpfb2 tag v2.0.18).
-     No download URL is hardcoded — the APIs are queried and the .zip asset
-     whose name contains "mpfb" is picked.
+  1. Downloads the MPFB 2.0.18 zip from the canonical direct URL
+     (files.makehumancommunity.org — verified HTTP 200). The runtime API
+     resolution (extensions.blender.org, GitHub releases) is fallback only:
+     run #1 proved the extensions API 404s and the GitHub v2.0.18 release
+     carries no .zip asset.
   2. Installs it with bpy.ops.extensions.package_install_files, then enables it.
-  3. Resolves the MakeHuman system assets pack zip at runtime from the asset
-     packs page (https://static.makehumancommunity.org/assets/assetpacks/
-     makehuman_system_assets.html) and extracts it into MPFB's user data dir,
-     mirroring how "Load pack from zip file" lays the files out
-     (<config>/extensions/.user/user_default/mpfb/data/...).
+  3. Downloads the MakeHuman system assets pack zip from its canonical
+     direct URL, falling back to the asset packs page scrape, and extracts it
+     into MPFB's user data dir, mirroring how "Load pack from zip file" lays
+     the files out (<config>/extensions/.user/user_default/mpfb/data/...).
   4. Smoke test (unless --skip-smoke-test): deserialize ONE human with the
-     exact asset set build.py uses (male_casualsuit03 / shoes06 / short04) and
+     exact asset set build.py uses (male_casualsuit03 / shoes06 / short02) and
      confirm the body object exists. Exits non-zero with a clear message on
      any failure — the workflow must fail loudly here, not at frame 1.
 Zips are cached in --dl-dir (default /tmp/mpfb-dl); re-runs skip downloads.
@@ -30,6 +30,13 @@ import urllib.request
 import zipfile
 
 MPFB_VERSION = "2.0.18"
+# Canonical direct downloads (verified HTTP 200 on 11 Dec 2026: plugin 45 MB,
+# pack 281 MB). Run #1 proved the APIs are broken: extensions.blender.org
+# returns 404 for the MPFB endpoint, and the GitHub v2.0.18 release carries
+# no .zip asset — so direct-first, APIs only as fallback.
+MPFB_DIRECT_URL = "https://files.makehumancommunity.org/plugins/mpfb2-latest.zip"
+PACK_DIRECT_URL = ("https://files.makehumancommunity.org/asset_packs/"
+                   "makehuman_system_assets/makehuman_system_assets_cc0.zip")
 PACK_PAGE = ("https://static.makehumancommunity.org/assets/assetpacks/"
              "makehuman_system_assets.html")
 # one asset build.py needs — if this file exists after the pack install, the
@@ -53,6 +60,17 @@ def http_get(url, dest=None):
     return data
 
 
+def _url_ok(url):
+    """HEAD check: is this direct download reachable right now?"""
+    try:
+        req = urllib.request.Request(url, method="HEAD",
+                                     headers={"User-Agent": "cart-project/1.0"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
 def find_zip_url(obj, want):
     """Recursively search a JSON structure for a .zip URL containing `want`."""
     if isinstance(obj, dict):
@@ -71,6 +89,10 @@ def find_zip_url(obj, want):
 
 
 def resolve_mpfb_url():
+    if _url_ok(MPFB_DIRECT_URL):
+        log("MPFB zip direct: " + MPFB_DIRECT_URL)
+        return MPFB_DIRECT_URL
+    log("direct MPFB URL unreachable, falling back to APIs")
     try:
         data = json.loads(http_get("https://extensions.blender.org/api/v1/extensions/mpfb/"))
         url = find_zip_url(data, "mpfb")
@@ -89,6 +111,10 @@ def resolve_mpfb_url():
 
 
 def resolve_pack_url():
+    if _url_ok(PACK_DIRECT_URL):
+        log("system pack zip direct: " + PACK_DIRECT_URL)
+        return PACK_DIRECT_URL
+    log("direct pack URL unreachable, falling back to pack page scrape")
     html = http_get(PACK_PAGE).decode("utf-8", "replace")
     hrefs = re.findall(r'href=["\']([^"\']+\.zip[^"\']*)["\']', html, re.I)
     for h in hrefs:
