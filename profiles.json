@@ -1,0 +1,68 @@
+{
+  "default": "quality",
+  "fast": {
+    "note": "Minimum time. Render at 30 fps, interpolate to 60 fps with FFmpeg minterpolate. Output file is 60 fps but half the frames are synthesized.",
+    "engine": "CYCLES",
+    "samples": 16,
+    "max_bounces": 4,
+    "adaptive_threshold": 0.03,
+    "denoise": true,
+    "motion_blur": true,
+    "render_fps": 30,
+    "output_fps": 60,
+    "interpolate": "minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:vsbmc=1"
+  },
+  "quality": {
+    "note": "Slowest. True 60 fps, every frame rendered.",
+    "engine": "CYCLES",
+    "samples": 32,
+    "max_bounces": 12,
+    "adaptive_threshold": 0.01,
+    "denoise": true,
+    "motion_blur": false,
+    "render_fps": 60,
+    "output_fps": 60,
+    "interpolate": null
+  },
+  "quality30": {
+    "note": "CLAUDE.md Section 14: 30 fps always. Cycles 32 spp, motion blur on, every frame rendered.",
+    "engine": "CYCLES",
+    "samples": 32,
+    "max_bounces": 12,
+    "adaptive_threshold": 0.01,
+    "denoise": true,
+    "motion_blur": true,
+    "shutter": 0.5,
+    "render_fps": 30,
+    "output_fps": 30,
+    "interpolate": null
+  },
+  "draft": {
+    "note": "Low-res motion draft (25% size, 6 spp) for camera/motion review and the motion-score gate.",
+    "engine": "CYCLES",
+    "samples": 6,
+    "max_bounces": 4,
+    "adaptive_threshold": 0.05,
+    "denoise": true,
+    "motion_blur": true,
+    "shutter": 0.5,
+    "render_fps": 30,
+    "output_fps": 30,
+    "interpolate": null,
+    "resolution_pct": 25,
+    "chunks": 10
+  },
+  "final16": {
+    "note": "Final 30 fps at 16 spp + denoise (about half the time of quality30, near-identical look).",
+    "engine": "CYCLES",
+    "samples": 16,
+    "max_bounces": 12,
+    "adaptive_threshold": 0.01,
+    "denoise": true,
+    "motion_blur": true,
+    "shutter": 0.5,
+    "render_fps": 30,
+    "output_fps": 30,
+    "interpolate": null
+  }
+}
