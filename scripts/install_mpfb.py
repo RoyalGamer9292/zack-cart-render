@@ -151,10 +151,13 @@ def main():
         http_get(resolve_mpfb_url(), mpfb_zip)
     log("MPFB zip: %s (%.1f MB)" % (mpfb_zip, os.path.getsize(mpfb_zip) / 1e6))
 
-    bpy.ops.extensions.package_install_files(filepath=mpfb_zip)
+    bpy.ops.extensions.package_install_files(filepath=mpfb_zip, repo="user_default")
     import addon_utils
     addon_utils.enable("bl_ext.user_default.mpfb", default_set=True)
-    import mpfb  # noqa: F401
+    # NOTE: plain `import mpfb` does NOT work in a fresh background Blender
+    # even after enable (ModuleNotFoundError) — the extension is only
+    # importable via its bl_ext path in this process (proven 11 Dec 2026).
+    import bl_ext.user_default.mpfb as mpfb  # noqa: F401
     log("MPFB %s installed + enabled" % MPFB_VERSION)
 
     # user data dir: <config>/extensions/.user/user_default/mpfb
