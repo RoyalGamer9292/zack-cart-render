@@ -62,7 +62,13 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install FFmpeg (ffprobe duration check below)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+        run: |
+          for i in 1 2 3; do
+            timeout 120 sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && break
+            echo "apt attempt $i failed, retrying in 10s"
+            sleep 10
+          done
+          dpkg -s ffmpeg >/dev/null 2>&1 || { echo "ffmpeg missing after 3 apt attempts"; exit 1; }
       - name: Locked narration (never regenerate)
         run: |
           mkdir -p out
@@ -109,8 +115,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install system libs + FFmpeg
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg libegl1 libgl1 libxi6 libxkbcommon0 libxrender1 libsm6 libxxf86vm1 libxfixes3 libxext6 libgomp1
+          for i in 1 2 3; do
+            timeout 120 sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libegl1 libgl1 libxi6 libxkbcommon0 libxrender1 libsm6 libxxf86vm1 libxfixes3 libxext6 libgomp1 && break
+            echo "apt attempt $i failed, retrying in 10s"
+            sleep 10
+          done
+          dpkg -s ffmpeg libegl1 >/dev/null 2>&1 || { echo "ffmpeg/libegl1 missing after 3 apt attempts"; exit 1; }
       - name: Restore Blender download (from the shared cache, not the Blender server)
         uses: actions/cache/restore@v4
         with:
@@ -163,7 +173,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install FFmpeg
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+        run: |
+          for i in 1 2 3; do
+            timeout 120 sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && break
+            echo "apt attempt $i failed, retrying in 10s"
+            sleep 10
+          done
+          dpkg -s ffmpeg >/dev/null 2>&1 || { echo "ffmpeg missing after 3 apt attempts"; exit 1; }
       - name: Reuse chunks from an earlier run (only when reuse_run is set)
         if: inputs.reuse_run != ''
         uses: actions/download-artifact@v4
