@@ -63,6 +63,7 @@ jobs:
           python-version: "3.12"
       - name: Install FFmpeg (ffprobe duration check below)
         run: |
+          sudo rm -rf /var/lib/apt/lists/*
           for i in 1 2 3; do
             timeout 120 sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && break
             echo "apt attempt $i failed, retrying in 10s"
@@ -115,6 +116,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install system libs + FFmpeg
         run: |
+          sudo rm -rf /var/lib/apt/lists/*
           for i in 1 2 3; do
             timeout 120 sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libegl1 libgl1 libxi6 libxkbcommon0 libxrender1 libsm6 libxxf86vm1 libxfixes3 libxext6 libgomp1 && break
             echo "apt attempt $i failed, retrying in 10s"
@@ -174,6 +176,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install FFmpeg
         run: |
+          sudo rm -rf /var/lib/apt/lists/*
           for i in 1 2 3; do
             timeout 120 sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && break
             echo "apt attempt $i failed, retrying in 10s"
