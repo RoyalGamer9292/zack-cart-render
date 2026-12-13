@@ -38,7 +38,26 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {idx: 0, start: 1, end: 10}
+          - {idx: 0, start: 1, end: 75}
+          - {idx: 1, start: 76, end: 150}
+          - {idx: 2, start: 151, end: 225}
+          - {idx: 3, start: 226, end: 300}
+          - {idx: 4, start: 301, end: 375}
+          - {idx: 5, start: 376, end: 450}
+          - {idx: 6, start: 451, end: 525}
+          - {idx: 7, start: 526, end: 600}
+          - {idx: 8, start: 601, end: 675}
+          - {idx: 9, start: 676, end: 750}
+          - {idx: 10, start: 751, end: 825}
+          - {idx: 11, start: 826, end: 900}
+          - {idx: 12, start: 901, end: 975}
+          - {idx: 13, start: 976, end: 1050}
+          - {idx: 14, start: 1051, end: 1125}
+          - {idx: 15, start: 1126, end: 1200}
+          - {idx: 16, start: 1201, end: 1275}
+          - {idx: 17, start: 1276, end: 1350}
+          - {idx: 18, start: 1351, end: 1425}
+          - {idx: 19, start: 1426, end: 1500}
     steps:
       - uses: actions/checkout@v4
       - name: Install system libs + FFmpeg
